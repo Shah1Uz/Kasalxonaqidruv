@@ -1,0 +1,499 @@
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasalxona qidiruv - Tibbiy muassasalar xaritasi</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#5b8cff',
+            'primary-dark': '#4676e6',
+            'bg-main': '#0b1020',
+            'bg-secondary': '#101735',
+            'card-bg': '#0f1730',
+            'card-muted': '#121835',
+            'text-primary': '#eaf1ff',
+            'text-secondary': '#a9b4d0',
+            'success': '#1db954',
+            'warning': '#ffb020'
+          },
+          fontFamily: {
+            'system': ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Ubuntu', 'Helvetica', 'Arial', 'sans-serif']
+          },
+          animation: {
+            'pulse-soft': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-soft': 'bounce 1s infinite',
+            'slide-up': 'slideUp 0.3s ease-out',
+            'fade-in': 'fadeIn 0.4s ease-out'
+          },
+          keyframes: {
+            slideUp: {
+              '0%': { transform: 'translateY(10px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' }
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            }
+          },
+          backdropBlur: {
+            'xs': '2px',
+          }
+        }
+      }
+    };
+  </script>
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background: linear-gradient(180deg, #0b1020 0%, #101735 100%);
+      background-attachment: fixed;
+    }
+    
+    .glass-panel {
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .glass-card {
+      background: linear-gradient(135deg, rgba(15,23,48,0.8), rgba(18,24,53,0.6));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    
+    .input-glass {
+      background: rgba(18,24,53,0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .input-glass:focus {
+      border-color: #5b8cff;
+      box-shadow: 0 0 0 3px rgba(91,140,255,0.1);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #5b8cff, #4676e6);
+      box-shadow: 0 8px 32px rgba(70,118,230,0.3);
+    }
+    
+    .btn-primary:hover {
+      box-shadow: 0 12px 40px rgba(70,118,230,0.4);
+      transform: translateY(-1px);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0px);
+    }
+    
+    .card-hospital {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card-hospital:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border-color: rgba(91,140,255,0.3);
+    }
+    
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top: 3px solid #5b8cff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-overlay {
+      background: rgba(11,16,32,0.8);
+      backdrop-filter: blur(4px);
+    }
+    
+    @media (max-width: 768px) {
+      .mobile-stack {
+        flex-direction: column;
+      }
+      
+      .mobile-full {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen font-system text-text-primary">
+  <!-- Main Container -->
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-6xl">
+    
+    <!-- Header Section -->
+    <!-- @COMPONENT: Header -->
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-6 sm:p-8 mb-6 sm:mb-8 animate-fade-in">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-primary/20 flex items-center justify-center">
+          <i class="fas fa-hospital text-2xl sm:text-3xl text-primary"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-text-primary mb-1">
+            Kasalxona qidirish
+          </h1>
+          <p class="text-sm sm:text-base text-text-secondary">
+            Tibbiy muassasalar xaritasi
+          </p>
+        </div>
+      </div>
+      
+      <p class="text-text-secondary text-sm sm:text-base leading-relaxed max-w-4xl">
+        Joylashuvingizni aniqlang va yaqin atrofdagi kasalxonalar hamda klinikalar ro'yxatini ko'ring. 
+        Agar yaqin joyda muassasa topilmasa, qidiruv radiusini avtomatik ravishda oshiramiz.
+      </p>
+    </div>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- Search Panel -->
+    <!-- @COMPONENT: SearchPanel -->
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-6 sm:p-8 mb-6 animate-slide-up">
+      
+      <!-- Location Input Section -->
+      <div class="mb-8">
+        <h2 class="text-lg sm:text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+          <i class="fas fa-map-marker-alt text-primary"></i>
+          Joylashuv koordinatalari
+        </h2>
+        
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="flex-1">
+            <label for="lat" class="block text-sm font-medium text-text-secondary mb-2">
+              Kenglik (Latitude)
+            </label>
+            <input 
+              id="lat" 
+              type="text" 
+              placeholder="41.2995" 
+              inputmode="decimal"
+              class="input-glass w-full px-4 py-3 rounded-xl text-text-primary placeholder-text-secondary focus:outline-none transition-all duration-200"
+            >
+          </div>
+          
+          <div class="flex-1">
+            <label for="lon" class="block text-sm font-medium text-text-secondary mb-2">
+              Uzunlik (Longitude)
+            </label>
+            <input 
+              id="lon" 
+              type="text" 
+              placeholder="69.2401" 
+              inputmode="decimal"
+              class="input-glass w-full px-4 py-3 rounded-xl text-text-primary placeholder-text-secondary focus:outline-none transition-all duration-200"
+            >
+          </div>
+          
+          <div class="flex items-end">
+            <button 
+              id="geoBtn" 
+              class="bg-card-muted hover:bg-primary/20 border border-white/10 hover:border-primary/30 text-text-primary px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
+            >
+              <i class="fas fa-location-crosshairs"></i>
+              <span class="hidden sm:inline">GPS</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Options -->
+      <div class="mb-8">
+        <h2 class="text-lg sm:text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+          <i class="fas fa-filter text-primary"></i>
+          Qidiruv parametrlari
+        </h2>
+        
+        <div class="flex flex-col sm:flex-row gap-4 items-end">
+          <div class="flex-1">
+            <label for="type" class="block text-sm font-medium text-text-secondary mb-2">
+              Muassasa turi
+            </label>
+            <select 
+              id="type" 
+              class="input-glass w-full px-4 py-3 rounded-xl text-text-primary focus:outline-none transition-all duration-200 cursor-pointer"
+            >
+              <option value="">Barcha turlar</option>
+              <option value="hospital">Kasalxona</option>
+              <option value="clinic">Klinika</option>
+            </select>
+          </div>
+          
+          <button 
+            id="searchBtn" 
+            class="btn-primary text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center gap-3 justify-center min-w-[140px]"
+          >
+            <i class="fas fa-search"></i>
+            <span>Qidirish</span>
+            <div id="spin" class="spinner hidden"></div>
+          </button>
+        </div>
+      </div>
+      
+    </div>
+    <!-- @END_COMPONENT: SearchPanel -->
+
+    <!-- Results Info -->
+    <!-- @COMPONENT: ResultsInfo -->
+    <div id="note" class="text-text-secondary text-sm sm:text-base mb-4 px-2 min-h-[24px] animate-fade-in"></div>
+    <!-- @END_COMPONENT: ResultsInfo -->
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay fixed inset-0 z-50 hidden items-center justify-center">
+      <div class="glass-panel rounded-2xl p-8 flex flex-col items-center gap-4">
+        <div class="spinner"></div>
+        <p class="text-text-primary font-medium">Qidirilmoqda...</p>
+      </div>
+    </div>
+
+    <!-- Results Grid -->
+    <!-- @COMPONENT: ResultsGrid -->
+    <div id="results" class="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3"></div>
+    <!-- @END_COMPONENT: ResultsGrid -->
+
+    <!-- Empty State -->
+    <!-- @COMPONENT: EmptyState -->
+    <div id="emptyState" class="hidden glass-card rounded-2xl p-8 sm:p-12 text-center">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-text-secondary/10 flex items-center justify-center">
+        <i class="fas fa-search text-3xl text-text-secondary"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-text-primary mb-2">Natija topilmadi</h3>
+      <p class="text-text-secondary">
+        Iltimos, boshqa joylashuv koordinatalarini kiriting yoki qidiruv parametrlarini o'zgartiring.
+      </p>
+    </div>
+    <!-- @END_COMPONENT: EmptyState -->
+
+  </div>
+
+  <script>
+    // TODO: Replace with actual API endpoint
+    const api = 'api.php';
+
+    // DOM Elements
+    const $lat = document.getElementById('lat');
+    const $lon = document.getElementById('lon'); 
+    const $type = document.getElementById('type');
+    const $btn = document.getElementById('searchBtn');
+    const $geo = document.getElementById('geoBtn');
+    const $spin = document.getElementById('spin');
+    const $note = document.getElementById('note');
+    const $res = document.getElementById('results');
+    const $loading = document.getElementById('loadingOverlay');
+    const $empty = document.getElementById('emptyState');
+
+    // Utility Functions
+    function showLoading() {
+      $spin.classList.remove('hidden');
+      $btn.disabled = true;
+      $btn.classList.add('opacity-75', 'cursor-not-allowed');
+    }
+
+    function hideLoading() {
+      $spin.classList.add('hidden');
+      $btn.disabled = false;
+      $btn.classList.remove('opacity-75', 'cursor-not-allowed');
+    }
+
+    function showNotification(message, type = 'info') {
+      $note.innerHTML = message;
+      $note.className = `text-sm sm:text-base mb-4 px-2 min-h-[24px] animate-fade-in ${
+        type === 'error' ? 'text-red-400' : 
+        type === 'success' ? 'text-green-400' : 
+        'text-text-secondary'
+      }`;
+    }
+
+    // GPS Location Handler
+    $geo.onclick = () => {
+      if (!navigator.geolocation) {
+        alert('Geolokatsiya xizmati qo\'llab-quvvatlanmaydi');
+        return;
+      }
+
+      $geo.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span class="hidden sm:inline ml-2">GPS</span>';
+      $geo.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          $lat.value = pos.coords.latitude.toFixed(6);
+          $lon.value = pos.coords.longitude.toFixed(6);
+          $geo.innerHTML = '<i class="fas fa-check text-green-400"></i><span class="hidden sm:inline ml-2">GPS</span>';
+          setTimeout(() => {
+            $geo.innerHTML = '<i class="fas fa-location-crosshairs"></i><span class="hidden sm:inline ml-2">GPS</span>';
+            $geo.disabled = false;
+          }, 2000);
+          showNotification('📍 Joylashuv muvaffaqiyatli aniqlandi', 'success');
+        },
+        err => {
+          $geo.innerHTML = '<i class="fas fa-exclamation-triangle text-red-400"></i><span class="hidden sm:inline ml-2">GPS</span>';
+          setTimeout(() => {
+            $geo.innerHTML = '<i class="fas fa-location-crosshairs"></i><span class="hidden sm:inline ml-2">GPS</span>';
+            $geo.disabled = false;
+          }, 3000);
+          alert('Geolokatsiya xizmati rad etildi: ' + err.message);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 300000
+        }
+      );
+    };
+
+    // Search Handler
+    $btn.onclick = async () => {
+      const lat = parseFloat($lat.value);
+      const lon = parseFloat($lon.value);
+
+      if (Number.isNaN(lat) || Number.isNaN(lon)) {
+        alert('Iltimos, to\'g\'ri koordinatalar kiriting yoki GPS tugmasidan foydalaning');
+        return;
+      }
+
+      if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        alert('Koordinatalar noto\'g\'ri: Latitude (-90 dan 90 gacha), Longitude (-180 dan 180 gacha)');
+        return;
+      }
+
+      showLoading();
+      $res.innerHTML = '';
+      $empty.classList.add('hidden');
+      showNotification('Qidirilmoqda...');
+
+      try {
+        // TODO: Implement actual API call
+        const url = `${api}?lat=${lat}&lon=${lon}&limit=20&type=${encodeURIComponent($type.value)}&auto=1`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!data.ok) {
+          showNotification('❌ Xato: ' + (data.error || 'Noma\'lum xato yuz berdi'), 'error');
+          return;
+        }
+
+        if (data.count === 0) {
+          $empty.classList.remove('hidden');
+          showNotification('Hech qanday natija topilmadi');
+          return;
+        }
+
+        if (data.radius_used_m) {
+          showNotification(
+            `✅ <strong>${data.count}</strong> ta muassasa topildi. Qidiruv radiusi: <strong>${(data.radius_used_m/1000).toFixed(1)} km</strong>`,
+            'success'
+          );
+        }
+
+        // Render Results
+        $res.innerHTML = data.results.map((hospital, index) => {
+          const distance = `Sizdan <strong>${hospital.distance_km} km</strong> uzoqlikda`;
+          const phone = hospital.phone ? 
+            `<div class="flex items-center gap-2 text-sm text-text-secondary">
+              <i class="fas fa-phone w-4"></i>
+              <span>${hospital.phone}</span>
+            </div>` : '';
+          
+          const hours = hospital.opening_hours ? 
+            `<div class="flex items-center gap-2 text-sm text-text-secondary">
+              <i class="fas fa-clock w-4"></i>
+              <span>${hospital.opening_hours}</span>
+            </div>` : '';
+          
+          const address = hospital.address ? 
+            `<div class="flex items-center gap-2 text-sm text-text-secondary">
+              <i class="fas fa-map-marker-alt w-4"></i>
+              <span>${hospital.address}</span>
+            </div>` : '';
+          
+          const typeLabel = hospital.type ? 
+            `<span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-primary/20 text-primary rounded-full border border-primary/30">
+              <i class="fas fa-hospital"></i>
+              ${hospital.type}
+            </span>` : '';
+
+          return `
+            <div class="glass-card card-hospital rounded-2xl p-6 animate-slide-up" style="animation-delay: ${index * 100}ms">
+              <div class="flex items-start justify-between mb-4">
+                <h3 class="text-lg font-bold text-text-primary leading-tight pr-2">${hospital.name}</h3>
+                ${typeLabel}
+              </div>
+              
+              <div class="text-text-secondary text-sm mb-4">${distance}</div>
+              
+              <div class="space-y-2 mb-6">
+                ${address}
+                ${phone}
+                ${hours}
+              </div>
+              
+              <div class="flex flex-col sm:flex-row gap-3">
+                <a 
+                  href="${hospital.gmap}" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="btn-primary text-white px-4 py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 flex-1 transition-all duration-200"
+                >
+                  <i class="fas fa-directions"></i>
+                  <span>Xaritada ko'rish</span>
+                </a>
+                
+                <a 
+                  href="https://www.openstreetmap.org/?mlat=${hospital.lat}&mlon=${hospital.lon}#map=18/${hospital.lat}/${hospital.lon}" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="bg-card-muted hover:bg-primary/20 border border-white/10 hover:border-primary/30 text-text-primary px-4 py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200"
+                >
+                  <i class="fas fa-map"></i>
+                  <span>OSM</span>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (error) {
+        showNotification('🌐 Tarmoq xatosi: ' + error.message, 'error');
+        console.error('Search error:', error);
+      } finally {
+        hideLoading();
+      }
+    };
+
+    // Form validation and enhancement
+    [$lat, $lon].forEach(input => {
+      input.addEventListener('input', (e) => {
+        // Remove non-numeric characters except dot and minus
+        e.target.value = e.target.value.replace(/[^-0-9.]/g, '');
+      });
+      
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          $btn.click();
+        }
+      });
+    });
+
+    // Auto-focus first empty input
+    if (!$lat.value) {
+      $lat.focus();
+    } else if (!$lon.value) {
+      $lon.focus();
+    }
+  </script>
+</body>
+</html>
